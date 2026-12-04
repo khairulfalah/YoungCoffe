@@ -1,0 +1,33 @@
+# Mencoba image di laptop SEBELUM deploy ke cloud.
+#   copy .env.local.example .env.local      (Mac/Linux: cp)
+#   docker compose -f docker-compose.local.yml --env-file .env.local up -d --build
+#   docker compose -f docker-compose.local.yml exec app php artisan key:generate --show
+#      -> salin hasilnya ke APP_KEY di .env.local, lalu:
+#   docker compose -f docker-compose.local.yml --env-file .env.local up -d
+#   docker compose -f docker-compose.local.yml exec app php artisan migrate --force
+# Buka http://localhost:8080
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env.local
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db_local:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  db_local:

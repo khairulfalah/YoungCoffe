@@ -1,0 +1,9 @@
+// Tambahkan di routes/web.php (paling bawah). Dipakai oleh Docker, Caddy, Prometheus, dan pipeline.
+Route::get('/healthz', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('select 1');
+        return response()->json(['status' => 'ok', 'db' => 'up']);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error', 'db' => 'down'], 503);
+    }
+});
