@@ -22,3 +22,11 @@ Route::livewire('/products/{id}', 'product-detail')->name('products.detail');
 Route::livewire('/keranjang', 'keranjang')->name('keranjang');
 Route::livewire('/checkout', 'checkout')->name('checkout');
 Route::livewire('/history', 'history')->name('history');
+Route::get('/healthz', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('select 1');
+        return response()->json(['status' => 'ok', 'db' => 'up']);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error', 'db' => 'down'], 503);
+    }
+});
