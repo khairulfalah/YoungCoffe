@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
 
 env:
-  PHP_VERSION: "7.4"   # samakan dengan ARG PHP_VERSION di Dockerfile
+  PHP_VERSION: "7.4" # samakan dengan ARG PHP_VERSION di Dockerfile
 
 jobs:
   # ---------- 1. TEST ----------
   test:
-    runs-on: ubuntu-22.04   # lebih stabil untuk PHP lama
+    runs-on: ubuntu-22.04 # lebih stabil untuk PHP lama
     services:
       mysql:
         image: mysql:8.0
@@ -121,8 +121,10 @@ jobs:
       - name: Siapkan SSH
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          echo "Sidik jari kunci:"
+          ssh-keygen -lf ~/.ssh/deploy_key
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
       - name: Kirim file konfigurasi (compose, Caddy, monitoring)
